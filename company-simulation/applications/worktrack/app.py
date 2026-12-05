@@ -19,12 +19,13 @@ MILESTONES = [
     {"id": 3, "title": "Kubernetes Deployment",    "status": "complete"},
     {"id": 4, "title": "CI/CD Pipeline",           "status": "complete"},
     {"id": 5, "title": "Monitoring and Alerting",  "status": "complete"},
-    {"id": 6, "title": "First Incident",           "status": "in-progress"},
+    {"id": 6, "title": "First Incident",           "status": "complete"},
 ]
 
 INCIDENTS = [
     # Format: id, date, severity, service, summary, status
-    # Will be populated during Milestone 6
+    {"id": "INC-001", "date": "2025-12-05", "severity": "P1", "service": "worktrack",
+     "summary": "Bad image tag deployed — ErrImageNeverPull", "status": "resolved"},
 ]
 
 RUNBOOKS = [
