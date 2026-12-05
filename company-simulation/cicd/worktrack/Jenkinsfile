@@ -95,15 +95,21 @@ pipeline {
         }
 
         // ── Stage 6: Smoke Test ───────────────────────────────────────────
+        // Run curl from inside the cluster using kubectl exec
+        // ClusterIP is not reachable from outside the cluster
         stage('Smoke Test') {
             steps {
                 echo "Running smoke test..."
                 sh """
-                    CLUSTER_IP=\$(kubectl get svc worktrack \
+                    POD=\$(kubectl get pod \
                         -n ${NAMESPACE} \
-                        -o jsonpath='{.spec.clusterIP}' \
+                        -l app=worktrack \
+                        -o jsonpath='{.items[0].metadata.name}' \
                         --kubeconfig=/var/jenkins_home/.kube/config)
-                    curl -sf http://\$CLUSTER_IP/health | grep -q 'healthy'
+                    kubectl exec \$POD \
+                        -n ${NAMESPACE} \
+                        --kubeconfig=/var/jenkins_home/.kube/config \
+                        -- wget -qO- http://localhost:5000/health | grep -q 'healthy'
                     echo "Smoke test passed — service is healthy"
                 """
             }
