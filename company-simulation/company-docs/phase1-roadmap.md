@@ -120,11 +120,11 @@ After Phase 1 is complete, you will move to Phase 2: multi-environment promotion
 
 ## Progress Tracker
 
-| Milestone                      | Status      | Completed |
-|-------------------------------|-------------|-----------|
-| 1 — Environment Setup          | Not started |           |
-| 2 — First Application          | Not started |           |
-| 3 — Kubernetes Deployment      | Not started |           |
-| 4 — CI/CD Pipeline             | Not started |           |
-| 5 — Monitoring and Alerting    | Not started |           |
-| 6 — First Incident             | Not started |           |
+| Milestone                      | Status      | Completed  |
+|-------------------------------|-------------|------------|
+| 1 — Environment Setup          | ✅ Complete | 2025-12-05 |
+| 2 — First Application          | Not started |            |
+| 3 — Kubernetes Deployment      | Not started |            |
+| 4 — CI/CD Pipeline             | Not started |            |
+| 5 — Monitoring and Alerting    | Not started |            |
+| 6 — First Incident             | Not started |            |
