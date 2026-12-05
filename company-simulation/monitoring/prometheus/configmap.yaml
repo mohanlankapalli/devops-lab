@@ -56,10 +56,10 @@ data:
 
           # Alert when WorkTrack has no running pods
           - alert: WorkTrackDown
-            expr: absent(up{job="worktrack"})
+            expr: up{job="worktrack"} == 0
             for: 1m
             labels:
               severity: critical
             annotations:
               summary: "WorkTrack service is down"
-              description: "No WorkTrack instances are reachable"
+              description: "WorkTrack target is unreachable"
