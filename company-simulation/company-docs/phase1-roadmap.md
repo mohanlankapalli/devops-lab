@@ -123,8 +123,8 @@ After Phase 1 is complete, you will move to Phase 2: multi-environment promotion
 | Milestone                      | Status      | Completed  |
 |-------------------------------|-------------|------------|
 | 1 — Environment Setup          | ✅ Complete | 2025-12-05 |
-| 2 — First Application          | Not started |            |
-| 3 — Kubernetes Deployment      | Not started |            |
+| 2 — First Application          | ✅ Complete | 2025-12-05 |
+| 3 — Kubernetes Deployment      | ✅ Complete | 2025-12-05 |
 | 4 — CI/CD Pipeline             | Not started |            |
 | 5 — Monitoring and Alerting    | Not started |            |
 | 6 — First Incident             | Not started |            |
