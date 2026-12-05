@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: worktrack
+  namespace: devnexus-dev
+  labels:
+    app: worktrack
+    team: devops
+    phase: "1"
+spec:
+  # NodePort exposes the service on a port on the Minikube node IP
+  # This lets you access it from your browser at http://<minikube-ip>:30080
+  type: NodePort
+  selector:
+    # Routes traffic to any pod with this label — matches our Deployment pods
+    app: worktrack
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80          # Port the Service listens on inside the cluster
+      targetPort: 5000  # Port the container is actually running on
+      nodePort: 30080   # Port exposed on the Minikube node (accessible from outside)

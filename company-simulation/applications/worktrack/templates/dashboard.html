@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevNexus Technologies — Engineering Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* ── Top Nav ── */
+    .navbar {
+      background: #161b27;
+      border-bottom: 1px solid #2d3748;
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #63b3ed;
+      letter-spacing: 0.5px;
+    }
+    .navbar-brand .logo {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, #63b3ed, #9f7aea);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; color: white;
+    }
+    .navbar-meta {
+      font-size: 12px;
+      color: #718096;
+    }
+    .env-badge {
+      background: #2d3748;
+      color: #68d391;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid #38a169;
+    }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #718096;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #2d3748;
+    }
+
+    /* ── Hero / Identity ── */
+    .hero {
+      background: linear-gradient(135deg, #161b27 0%, #1a2035 100%);
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero-left h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f7fafc;
+      margin-bottom: 4px;
+    }
+    .hero-left p {
+      color: #a0aec0;
+      font-size: 14px;
+    }
+    .hero-right {
+      text-align: right;
+    }
+    .role-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, #2b4a7a, #3b2f6b);
+      color: #90cdf4;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid #4299e1;
+      margin-bottom: 6px;
+    }
+    .hero-right p {
+      font-size: 12px;
+      color: #718096;
+    }
+
+    /* ── Stats Row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #161b27;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .stat-card .stat-label {
+      font-size: 11px;
+      color: #718096;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .stat-card .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .stat-card .stat-sub {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 4px;
+    }
+    .color-green  { color: #68d391; }
+    .color-yellow { color: #f6e05e; }
+    .color-blue   { color: #63b3ed; }
+    .color-red    { color: #fc8181; }
+
+    /* ── Progress Bar ── */
+    .progress-wrap {
+      background: #161b27;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .progress-header span:first-child {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .progress-header span:last-child {
+      font-size: 13px;
+      color: #63b3ed;
+      font-weight: 700;
+    }
+    .progress-bar-bg {
+      background: #2d3748;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4299e1, #9f7aea);
+      transition: width 0.6s ease;
+    }
+
+    /* ── Two Column ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: #161b27;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+
+    /* ── Milestones ── */
+    .milestone-list { list-style: none; }
+    .milestone-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e2535;
+      font-size: 14px;
+    }
+    .milestone-item:last-child { border-bottom: none; }
+    .milestone-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .milestone-num.complete    { background: #276749; color: #68d391; }
+    .milestone-num.in-progress { background: #744210; color: #f6e05e; }
+    .milestone-num.pending     { background: #2d3748; color: #718096; }
+    .milestone-title { flex: 1; color: #e2e8f0; }
+    .milestone-title.pending { color: #718096; }
+    .status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+    .badge-complete    { background: #276749; color: #68d391; }
+    .badge-in-progress { background: #744210; color: #f6e05e; }
+    .badge-pending     { background: #2d3748; color: #718096; }
+
+    /* ── Incidents ── */
+    .empty-state {
+      text-align: center;
+      padding: 32px 0;
+      color: #718096;
+      font-size: 13px;
+    }
+    .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
+
+    /* ── Team ── */
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .team-member {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #1a2035;
+    }
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2b4a7a, #3b2f6b);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: #90cdf4;
+      flex-shrink: 0;
+    }
+    .member-info .name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .member-info .role {
+      font-size: 11px;
+      color: #718096;
+    }
+
+    /* ── Runbooks ── */
+    .runbook-list { list-style: none; }
+    .runbook-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e2535;
+      font-size: 13px;
+      color: #a0aec0;
+    }
+    .runbook-item:last-child { border-bottom: none; }
+    .runbook-icon { font-size: 16px; }
+
+    /* ── Stack ── */
+    .stack-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .tag {
+      background: #1e2535;
+      border: 1px solid #2d3748;
+      color: #a0aec0;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: #4a5568;
+      border-top: 1px solid #2d3748;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="logo">DN</div>
+    DevNexus Technologies
+  </div>
+  <div style="display:flex; align-items:center; gap:16px;">
+    <span class="env-badge">Phase 1 — Startup</span>
+    <span class="navbar-meta">{{ now }}</span>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-left">
+      <h1>Engineering Portal</h1>
+      <p>Internal DevOps dashboard — NexusFlow Platform</p>
+    </div>
+    <div class="hero-right">
+      <div class="role-pill">{{ company.your_role }}</div>
+      <p>Reports to: {{ company.reports_to }}</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Milestones Complete</div>
+      <div class="stat-value color-green">{{ completed }}</div>
+      <div class="stat-sub">of {{ total }} total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-value color-yellow">{{ in_progress }}</div>
+      <div class="stat-sub">active milestone</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Open Incidents</div>
+      <div class="stat-value color-red">{{ incidents | selectattr('status', 'equalto', 'open') | list | length }}</div>
+      <div class="stat-sub">production alerts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Incidents</div>
+      <div class="stat-value color-blue">{{ incidents | length }}</div>
+      <div class="stat-sub">logged this phase</div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-header">
+      <span>Phase 1 Overall Progress</span>
+      <span>{{ progress_pct }}%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" style="width: {{ progress_pct }}%"></div>
+    </div>
+  </div>
+
+  <!-- Milestones + Incidents -->
+  <div class="two-col">
+
+    <!-- Milestones -->
+    <div class="card">
+      <div class="section-title">Phase 1 Milestones</div>
+      <ul class="milestone-list">
+        {% for m in milestones %}
+        <li class="milestone-item">
+          <div class="milestone-num {{ m.status }}">{{ m.id }}</div>
+          <span class="milestone-title {% if m.status == 'pending' %}pending{% endif %}">{{ m.title }}</span>
+          <span class="status-badge badge-{{ m.status }}">
+            {% if m.status == 'in-progress' %}Active{% else %}{{ m.status | capitalize }}{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Incidents -->
+    <div class="card">
+      <div class="section-title">Incident Log</div>
+      {% if incidents %}
+        <table style="width:100%; font-size:13px; border-collapse:collapse;">
+          <thead>
+            <tr style="color:#718096; font-size:11px; text-transform:uppercase;">
+              <th style="text-align:left; padding:6px 0;">Date</th>
+              <th style="text-align:left; padding:6px 0;">Sev</th>
+              <th style="text-align:left; padding:6px 0;">Summary</th>
+              <th style="text-align:left; padding:6px 0;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inc in incidents %}
+            <tr style="border-top:1px solid #2d3748;">
+              <td style="padding:8px 0; color:#a0aec0;">{{ inc.date }}</td>
+              <td style="padding:8px 0;">
+                <span class="status-badge {% if inc.severity == 'P1' %}badge-in-progress{% else %}badge-pending{% endif %}">
+                  {{ inc.severity }}
+                </span>
+              </td>
+              <td style="padding:8px 0; color:#e2e8f0;">{{ inc.summary }}</td>
+              <td style="padding:8px 0;">
+                <span class="status-badge {% if inc.status == 'resolved' %}badge-complete{% else %}badge-in-progress{% endif %}">
+                  {{ inc.status }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">✅</div>
+          No incidents recorded yet.<br>
+          Incidents will appear here during Milestone 6.
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Runbooks + Team -->
+  <div class="two-col">
+
+    <!-- Runbooks -->
+    <div class="card">
+      <div class="section-title">Runbooks</div>
+      <ul class="runbook-list">
+        {% for r in runbooks %}
+        <li class="runbook-item">
+          <span class="runbook-icon">📋</span>
+          {{ r.title }}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Team -->
+    <div class="card">
+      <div class="section-title">Engineering Team</div>
+      <div class="team-grid">
+        {% for member in team %}
+        <div class="team-member">
+          <div class="avatar">{{ member.name[0] }}</div>
+          <div class="member-info">
+            <div class="name">{{ member.name }}</div>
+            <div class="role">{{ member.role }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="card" style="margin-bottom: 28px;">
+    <div class="section-title">Phase 1 Technology Stack</div>
+    <div class="stack-tags">
+      <span class="tag">WSL2 Ubuntu</span>
+      <span class="tag">Docker</span>
+      <span class="tag">Minikube</span>
+      <span class="tag">Kubernetes</span>
+      <span class="tag">Python Flask</span>
+      <span class="tag">Jenkins</span>
+      <span class="tag">Trivy</span>
+      <span class="tag">Prometheus</span>
+      <span class="tag">Grafana</span>
+      <span class="tag">GitHub</span>
+      <span class="tag">Bash</span>
+      <span class="tag">PowerShell</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  DevNexus Technologies — Engineering Portal &nbsp;|&nbsp; WorkTrack v1.0.0 &nbsp;|&nbsp; Phase 1 Simulation
+</div>
+
+</body>
+</html>

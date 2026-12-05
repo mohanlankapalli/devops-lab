@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worktrack
+  namespace: devnexus-dev
+  labels:
+    app: worktrack
+    team: devops
+    phase: "1"
+spec:
+  # Run 2 replicas — if one crashes, the other keeps serving traffic
+  replicas: 2
+  selector:
+    matchLabels:
+      app: worktrack
+  template:
+    metadata:
+      labels:
+        app: worktrack
+    spec:
+      containers:
+        - name: worktrack
+          image: worktrack:1.0.0
+          # Never pull — use the image already loaded into Minikube
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5000
+
+          # Resource limits — DevNexus engineering policy requires these on all workloads
+          resources:
+            requests:
+              cpu: "100m"       # 0.1 CPU core minimum guaranteed
+              memory: "128Mi"   # 128MB RAM minimum guaranteed
+            limits:
+              cpu: "250m"       # 0.25 CPU core maximum allowed
+              memory: "256Mi"   # 256MB RAM maximum — OOMKill if exceeded
+
+          # Readiness probe — pod won't receive traffic until /health returns 200
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5   # Wait 5s after container starts before first check
+            periodSeconds: 10        # Check every 10s
+            failureThreshold: 3      # Mark unready after 3 consecutive failures
+
+          # Liveness probe — pod will be restarted if /health fails repeatedly
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 15  # Give the app more time to start before liveness kicks in
+            periodSeconds: 20        # Check every 20s
+            failureThreshold: 3      # Restart pod after 3 consecutive failures
