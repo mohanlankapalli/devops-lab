@@ -58,8 +58,8 @@ pipeline {
         }
 
         // ── Stage 4: Load into Minikube ───────────────────────────────────
-        // Save image as tar, pipe it over SSH to WSL2 host,
-        // then load it into Minikube from there.
+        // Save image as tar, pipe it to WSL2 host via SSH, load into
+        // local Docker first, then run minikube image load from WSL2.
         stage('Load into Minikube') {
             steps {
                 echo "Loading image into Minikube via SSH..."
@@ -68,7 +68,7 @@ pipeline {
                         ssh -i ${SSH_KEY} \
                             -o StrictHostKeyChecking=no \
                             ${WSL2_USER}@${WSL2_HOST} \
-                            'docker load'
+                            'docker load && minikube image load ${env.IMAGE_FULL}'
                 """
                 echo "Image loaded into Minikube"
             }
