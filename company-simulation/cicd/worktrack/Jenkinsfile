@@ -1,54 +1,49 @@
 pipeline {
     agent any
 
-    // Pipeline-level environment variables
     environment {
-        IMAGE_NAME    = "worktrack"
-        NAMESPACE     = "devnexus-dev"
-        DOCKERFILE    = "company-simulation/containers/worktrack/Dockerfile"
-        APP_DIR       = "company-simulation/applications/worktrack"
-        K8S_MANIFEST  = "company-simulation/kubernetes/worktrack/deployment.yaml"
+        IMAGE_NAME   = "worktrack"
+        NAMESPACE    = "devnexus-dev"
+        DOCKERFILE   = "company-simulation/containers/worktrack/Dockerfile"
+        APP_DIR      = "company-simulation/applications/worktrack"
+        WSL2_HOST    = "172.26.58.51"
+        WSL2_USER    = "mohan"
+        SSH_KEY      = "/var/jenkins_home/.ssh/id_rsa"
     }
 
     stages {
 
         // ── Stage 1: Checkout ─────────────────────────────────────────────
-        // Pull the latest code from GitHub
         stage('Checkout') {
             steps {
-                echo "📥 Checking out code from GitHub..."
+                echo "Checking out code from GitHub..."
                 checkout scm
-                // Set the image tag to the short Git commit SHA
-                // This ensures every build produces a uniquely tagged image
                 script {
-                    env.IMAGE_TAG = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
+                    env.IMAGE_TAG  = sh(script: "git rev-parse --short HEAD", returnStdout: true).trim()
                     env.IMAGE_FULL = "${env.IMAGE_NAME}:${env.IMAGE_TAG}"
-                    echo "🏷️  Image tag: ${env.IMAGE_FULL}"
+                    echo "Image tag: ${env.IMAGE_FULL}"
                 }
             }
         }
 
-        // ── Stage 2: Build Docker Image ───────────────────────────────────
-        // Build the WorkTrack image using the Dockerfile
+        // ── Stage 2: Build ────────────────────────────────────────────────
         stage('Build') {
             steps {
-                echo "🐳 Building Docker image: ${env.IMAGE_FULL}..."
+                echo "Building Docker image: ${env.IMAGE_FULL}..."
                 sh """
                     docker build \
                         -f ${DOCKERFILE} \
                         -t ${env.IMAGE_FULL} \
                         ${APP_DIR}
                 """
-                echo "✅ Build complete: ${env.IMAGE_FULL}"
+                echo "Build complete: ${env.IMAGE_FULL}"
             }
         }
 
         // ── Stage 3: Security Scan ────────────────────────────────────────
-        // Scan the image for vulnerabilities using Trivy
-        // Pipeline fails if CRITICAL vulnerabilities are found
         stage('Security Scan') {
             steps {
-                echo "🔍 Scanning image for vulnerabilities with Trivy..."
+                echo "Scanning for vulnerabilities with Trivy..."
                 sh """
                     docker run --rm \
                         -v /var/run/docker.sock:/var/run/docker.sock \
@@ -58,63 +53,71 @@ pipeline {
                         --no-progress \
                         ${env.IMAGE_FULL}
                 """
-                echo "✅ Security scan complete"
+                echo "Security scan complete"
             }
         }
 
         // ── Stage 4: Load into Minikube ───────────────────────────────────
-        // Push image into Minikube's internal Docker registry
-        // Required because Minikube cannot pull from local Docker directly
+        // Save image as tar, pipe it over SSH to WSL2 host,
+        // then load it into Minikube from there.
         stage('Load into Minikube') {
             steps {
-                echo "📦 Loading image into Minikube..."
-                sh "minikube image load ${env.IMAGE_FULL}"
-                echo "✅ Image loaded into Minikube"
+                echo "Loading image into Minikube via SSH..."
+                sh """
+                    docker save ${env.IMAGE_FULL} | \
+                        ssh -i ${SSH_KEY} \
+                            -o StrictHostKeyChecking=no \
+                            ${WSL2_USER}@${WSL2_HOST} \
+                            'docker load'
+                """
+                echo "Image loaded into Minikube"
             }
         }
 
-        // ── Stage 5: Deploy to Kubernetes ─────────────────────────────────
-        // Update the Deployment to use the new image tag
+        // ── Stage 5: Deploy ───────────────────────────────────────────────
         stage('Deploy') {
             steps {
-                echo "🚀 Deploying ${env.IMAGE_FULL} to namespace ${NAMESPACE}..."
+                echo "Deploying ${env.IMAGE_FULL} to ${NAMESPACE}..."
                 sh """
                     kubectl set image deployment/worktrack \
                         worktrack=${env.IMAGE_FULL} \
-                        -n ${NAMESPACE}
+                        -n ${NAMESPACE} \
+                        --kubeconfig=/var/jenkins_home/.kube/config
                 """
-                echo "⏳ Waiting for rollout to complete..."
-                sh "kubectl rollout status deployment/worktrack -n ${NAMESPACE} --timeout=120s"
-                echo "✅ Deployment complete"
+                sh """
+                    kubectl rollout status deployment/worktrack \
+                        -n ${NAMESPACE} \
+                        --timeout=120s \
+                        --kubeconfig=/var/jenkins_home/.kube/config
+                """
+                echo "Deployment complete"
             }
         }
 
         // ── Stage 6: Smoke Test ───────────────────────────────────────────
-        // Verify the deployed service is responding correctly
         stage('Smoke Test') {
             steps {
-                echo "🧪 Running smoke test against /health endpoint..."
+                echo "Running smoke test..."
                 sh """
-                    CLUSTER_IP=\$(kubectl get svc worktrack -n ${NAMESPACE} -o jsonpath='{.spec.clusterIP}')
+                    CLUSTER_IP=\$(kubectl get svc worktrack \
+                        -n ${NAMESPACE} \
+                        -o jsonpath='{.spec.clusterIP}' \
+                        --kubeconfig=/var/jenkins_home/.kube/config)
                     curl -sf http://\$CLUSTER_IP/health | grep -q 'healthy'
-                    echo "✅ Smoke test passed — service is healthy"
+                    echo "Smoke test passed — service is healthy"
                 """
             }
         }
     }
 
-    // ── Post Actions ──────────────────────────────────────────────────────
-    // Run after all stages, regardless of success or failure
     post {
         success {
-            echo "🎉 Pipeline completed successfully. WorkTrack ${env.IMAGE_FULL} is live."
+            echo "Pipeline complete. WorkTrack ${env.IMAGE_FULL} is live."
         }
         failure {
-            echo "❌ Pipeline failed. Check the logs above to identify the issue."
-            echo "💡 Tip: Run 'kubectl get pods -n devnexus-dev' to check pod status."
+            echo "Pipeline failed. Run: kubectl get pods -n devnexus-dev"
         }
         always {
-            echo "🧹 Cleaning up dangling Docker images..."
             sh "docker image prune -f"
         }
     }
