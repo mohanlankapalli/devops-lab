@@ -15,9 +15,9 @@ COMPANY = {
 
 MILESTONES = [
     {"id": 1, "title": "Environment Setup",       "status": "complete"},
-    {"id": 2, "title": "First Application",        "status": "in-progress"},
-    {"id": 3, "title": "Kubernetes Deployment",    "status": "pending"},
-    {"id": 4, "title": "CI/CD Pipeline",           "status": "pending"},
+    {"id": 2, "title": "First Application",        "status": "complete"},
+    {"id": 3, "title": "Kubernetes Deployment",    "status": "complete"},
+    {"id": 4, "title": "CI/CD Pipeline",           "status": "in-progress"},
     {"id": 5, "title": "Monitoring and Alerting",  "status": "pending"},
     {"id": 6, "title": "First Incident",           "status": "pending"},
 ]
