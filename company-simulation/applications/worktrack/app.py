@@ -18,8 +18,8 @@ MILESTONES = [
     {"id": 2, "title": "First Application",        "status": "complete"},
     {"id": 3, "title": "Kubernetes Deployment",    "status": "complete"},
     {"id": 4, "title": "CI/CD Pipeline",           "status": "complete"},
-    {"id": 5, "title": "Monitoring and Alerting",  "status": "in-progress"},
-    {"id": 6, "title": "First Incident",           "status": "pending"},
+    {"id": 5, "title": "Monitoring and Alerting",  "status": "complete"},
+    {"id": 6, "title": "First Incident",           "status": "in-progress"},
 ]
 
 INCIDENTS = [
