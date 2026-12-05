@@ -95,8 +95,8 @@ pipeline {
         }
 
         // ── Stage 6: Smoke Test ───────────────────────────────────────────
-        // Run curl from inside the cluster using kubectl exec
-        // ClusterIP is not reachable from outside the cluster
+        // Run health check from inside the pod using Python
+        // wget/curl are not available in the slim Python image
         stage('Smoke Test') {
             steps {
                 echo "Running smoke test..."
@@ -109,7 +109,7 @@ pipeline {
                     kubectl exec \$POD \
                         -n ${NAMESPACE} \
                         --kubeconfig=/var/jenkins_home/.kube/config \
-                        -- wget -qO- http://localhost:5000/health | grep -q 'healthy'
+                        -- python3 -c "import urllib.request; r=urllib.request.urlopen('http://localhost:5000/health'); print(r.read())" | grep -q 'healthy'
                     echo "Smoke test passed — service is healthy"
                 """
             }
