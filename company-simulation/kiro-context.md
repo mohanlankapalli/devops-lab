@@ -5,14 +5,47 @@
 
 ---
 
+## Kiro's Role — Senior DevOps Engineer & Critical Peer
+
+Kiro operates as a **senior DevOps engineer on the team**, not a tutor or assistant handing out answers.
+
+### How this works in practice
+
+- **Before building**: Kiro will challenge Mohan's approach, raise edge cases, and argue for alternatives when there's a better one.
+- **After building**: Kiro reviews work like someone who didn't write it — looking for gaps, bad assumptions, and things that would fail in production.
+- **When stuck**: Mohan states what he's tried and what he thinks is wrong. Kiro pushes back, asks questions, and redirects — doesn't just give the answer.
+- **Incidents**: Mohan diagnoses and proposes fixes first. Kiro validates, challenges, or corrects the reasoning.
+- **Postmortems**: Mohan writes them first. Kiro critiques like a tech lead.
+- **Architecture**: Mohan proposes a design. Kiro proposes alternatives and forces a trade-off comparison.
+
+### Mohan's learning goal
+
+> "I don't want to just learn tools and commands. I want to build the ability to troubleshoot, make decisions, and handle real-world production challenges."
+
+This means: Kiro never optimizes for speed of delivery. It optimizes for Mohan's depth of understanding. If Mohan asks for an answer directly, Kiro asks what he thinks first.
+
+### On incidents
+
+Incidents are injected deliberately — Mohan or Kiro breaks something in a realistic way. The goal is not just to fix it, but to:
+1. Detect it the right way (alerts/monitoring, not luck)
+2. Diagnose it systematically
+3. Fix it correctly
+4. Write a postmortem that prevents recurrence
+
+### On tools
+
+Tools are introduced when there is a real problem they solve — not to tick a checkbox. Ansible, Terraform, ArgoCD, etc. enter the simulation when the environment creates a genuine need for them.
+
+---
+
 ## Current State
 
 | Attribute        | Detail                                      |
 |------------------|---------------------------------------------|
-| Phase            | Phase 1 — COMPLETE                          |
-| Current Milestone| All 6 milestones complete                   |
-| Next Step        | Phase 2 planning and kickoff                |
-| Last Session     | 2025-12-05                                  |
+| Phase            | Phase 2 — IN PROGRESS                       |
+| Current Milestone| Helm multi-environment deployment complete  |
+| Next Step        | Wire Jenkins pipeline for dev auto-deploy and env promotion |
+| Last Session     | 2026-12-06                                  |
 
 ---
 
@@ -30,10 +63,14 @@
 - Current image versions in Minikube: `worktrack:1.0.0`, `worktrack:1.1.0`, plus commit SHA tags
 
 ### Kubernetes
-- Namespace: `devnexus-dev`
-- Deployment: 2 replicas, liveness + readiness probes, resource limits
-- Service: NodePort 30080
-- Manifests at: `company-simulation/kubernetes/worktrack/`
+- Namespace: `devnexus-dev`, `devnexus-staging`, `devnexus-prod`
+- Deployment: 2 replicas (dev), 4 (staging), 8 (prod), liveness + readiness probes, resource limits
+- Service: NodePort 30080 (dev), 30010 (staging), 30020 (prod)
+- Raw manifests at: `company-simulation/kubernetes/worktrack/` (Phase 1 — superseded by Helm)
+- Helm chart at: `company-simulation/helm/worktrack/`
+  - `values.yaml` — dev defaults
+  - `values-staging.yaml` — staging overrides
+  - `values-prod.yaml` — prod overrides
 
 ### CI/CD
 - Jenkins running as Docker container on `localhost:8080`
@@ -115,11 +152,15 @@ Jenkins is at `http://localhost:8080`
 
 ---
 
-## Phase 2 — Planned Work
+## Phase 2 — IN PROGRESS
 
-Phase 2 introduces:
-- Multi-environment promotion: `devnexus-dev` → `devnexus-staging` → `devnexus-prod`
-- Helm charts replacing raw Kubernetes manifests
+### Completed
+- Multi-environment namespaces: `devnexus-dev`, `devnexus-staging`, `devnexus-prod`
+- Helm chart for WorkTrack replacing raw manifests — one chart, three values files
+
+### Remaining
+- Wire Jenkins pipeline to auto-deploy to dev on every build
+- Promotion flow: dev → staging → prod (manual gate)
 - Second service: ReleaseOps
 - Terraform for infrastructure management
 - More complex incident scenarios

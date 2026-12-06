@@ -488,26 +488,56 @@ A: So you always know exactly what code is running. If you use `latest` and some
 
 ---
 
-## Session 2 — (fill in next session)
-
-### Questions for next session
-- How does Phase 2 multi-environment promotion work?
-- What is Helm and why is it better than raw manifests?
-- What is Terraform and what will we use it for?
-
-### What I want to focus on
-- Phase 2 kickoff
-- Multi-environment setup (staging + prod namespaces)
-- Helm charts replacing raw Kubernetes manifests
+## Session 2 — 2026-12-06
 
 ### What I completed
--
+- Created three namespaces: `devnexus-dev`, `devnexus-staging`, `devnexus-prod`
+- Built a Helm chart for WorkTrack with one set of templates and three separate values files
+- Deployed WorkTrack to all three environments from the same chart
+- Verified replica counts: dev=2, staging=4, prod=8
+
+**Values that vary per environment:**
+| Value | Why it changes |
+|---|---|
+| `replicas` | Dev needs fewer pods, prod needs more for availability |
+| `image.tag` | Each environment runs a different version of the app |
+| `resources.cpu` and `resources.memory` | Dev gets less, prod gets more |
+| `service.nodePort` | All three run in the same cluster — ports cannot conflict |
+
+**Values shared across all environments (in values.yaml):**
+- `containerPort` — the app always runs on port 5000
+- Probe paths and timings — same app, same health endpoint everywhere
 
 ### Commands I learned
--
+```bash
+# Render the final manifest without deploying — useful to verify before applying
+helm template <release-name> <chart-path> -f <values-file> -n <namespace>
+
+# Deploy a Helm chart for the first time
+helm install <release-name> <chart-path> -f <values-file> -n <namespace>
+
+# Update an existing Helm release with new values or template changes
+helm upgrade <release-name> <chart-path> -f <values-file> -n <namespace>
+
+# List all Helm releases across all namespaces
+helm list -A
+```
 
 ### Troubleshooting I did
--
+| Problem | What I saw | Root cause | Fix |
+|---|---|---|---|
+| Helm install failed on devnexus-dev | `invalid ownership metadata` error | WorkTrack was deployed with `kubectl apply` in Phase 1 — Helm has no ownership of those resources | Deleted the existing deployment and service, let Helm create them fresh |
+| Pods stuck in ErrImageNeverPull after Helm deploy | Pods not starting | `values.yaml` had `worktrack-dev` as image tag — that image was never built or loaded into Minikube | Changed image tag in values files to `worktrack:1.0.0` which already exists in Minikube |
 
 ### Key concepts I understood
--
+
+**Helm ownership** — Helm tracks every resource it creates using labels and annotations. If a resource was created outside of Helm (e.g. with `kubectl apply`), Helm will refuse to manage it. You either delete and recreate it through Helm, or manually add the ownership labels.
+
+**Configuration drift** — This is the real problem Helm solves, not just saving time. With raw manifests per environment, any change you make needs to be applied to every environment's files separately. Someone always misses one. Over time dev, staging, and prod end up with slightly different configs. Bugs appear only in prod because the environments are no longer identical. With Helm, the template is the single source of truth — environments can only differ in what you explicitly put in the values files.
+
+**`{{ .Release.Namespace }}`** — A built-in Helm variable that picks up the namespace passed at deploy time via the `-n` flag. This is how the same template deploys to three different namespaces without changing any files.
+
+### Questions for next session
+- How do we wire Jenkins to deploy to dev automatically on every build?
+- How does promotion from dev → staging → prod work in the pipeline?
+- When do we introduce Terraform and what problem will it solve for us?
