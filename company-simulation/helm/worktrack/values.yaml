@@ -1,0 +1,33 @@
+# Default values for worktrack — these are dev environment defaults.
+# Staging and prod values files only override what differs from these.
+
+replicas: 2
+
+image:
+  tag: worktrack:1.0.0
+
+# These never change across environments — same app, same port, same probe paths
+containerPort: 5000
+
+readinessProbe:
+  path: /health
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  failureThreshold: 3
+
+livenessProbe:
+  path: /health
+  initialDelaySeconds: 15
+  periodSeconds: 20
+  failureThreshold: 3
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "250m"
+    memory: "256Mi"
+
+service:
+  nodePort: 30080

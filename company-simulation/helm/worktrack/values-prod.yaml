@@ -1,0 +1,17 @@
+# Production overrides — only what differs from values.yaml
+
+replicas: 8
+
+image:
+  tag: worktrack:1.0.0
+
+resources:
+  requests:
+    cpu: "300m"
+    memory: "512Mi"
+  limits:
+    cpu: "650m"
+    memory: "1000Mi"
+
+service:
+  nodePort: 30020

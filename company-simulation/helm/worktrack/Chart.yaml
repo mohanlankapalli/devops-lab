@@ -1,0 +1,6 @@
+apiVersion: v2
+name: worktrack
+description: Helm chart for the WorkTrack application — DevNexus Engineering Portal
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

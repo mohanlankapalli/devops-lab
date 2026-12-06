@@ -1,0 +1,17 @@
+# Staging overrides — only what differs from values.yaml
+
+replicas: 4
+
+image:
+  tag: worktrack:1.0.0
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "256Mi"
+  limits:
+    cpu: "350m"
+    memory: "500Mi"
+
+service:
+  nodePort: 30010
